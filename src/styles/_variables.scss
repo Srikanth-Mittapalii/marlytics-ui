@@ -1,0 +1,105 @@
+/* Marlytics design tokens — light (default) and dark themes.
+   Every colour, radius, shadow and font in the product comes from here. */
+:root {
+  /* Brand — indigo/violet */
+  --primary: #4F46E5;
+  --primary-hover: #4338CA;
+  --primary-soft: #EEF0FF;
+  --primary-text: #3730A3;
+  --on-primary: #FFFFFF;
+
+  /* Neutrals */
+  --bg: #F6F7F9;
+  --surface: #FFFFFF;
+  --surface-2: #F3F4F7;
+  --surface-3: #EAECF1;
+  --border: #E3E5EA;
+  --border-strong: #CDD1D9;
+  --text: #14161C;
+  --text-2: #424653;
+  --text-3: #5F6472;      /* 5.9:1 on white */
+  --text-muted: #6B7080;  /* 4.9:1 on white */
+
+  /* Status */
+  --success: #0F7B53;  --success-soft: #E6F5EE;  --success-border: #B7E2CD;
+  --warning: #995200;  --warning-soft: #FDF2E0;  --warning-border: #F1D3A3;
+  --danger: #C02B2B;   --danger-soft: #FDECEC;   --danger-border: #F2BDBD;
+  --info: #1D5FD6;     --info-soft: #E8F0FE;     --info-border: #BCD1F6;
+  --neutral-soft: #EFF0F3;
+
+  /* Data-viz palette (distinct in hue AND lightness) */
+  --viz-1: #4F46E5;
+  --viz-2: #E8853A;
+  --viz-3: #0E9F8E;
+  --viz-4: #9AA3B8;
+  --viz-5: #C2417A;
+  --viz-grid: #ECEEF2;
+
+  /* Channels (used only for small marks) */
+  --ch-instagram: #C13584;
+  --ch-facebook: #1877F2;
+  --ch-linkedin: #0A66C2;
+  --ch-youtube: #E62117;
+  --ch-x: #14161C;
+
+  /* Type */
+  --font: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --fs-xs: 12px; --fs-sm: 13px; --fs-base: 14px; --fs-md: 15px; --fs-lg: 17px; --fs-xl: 20px; --fs-2xl: 24px; --fs-3xl: 30px;
+
+  /* Space, radius, elevation */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px; --s10: 40px; --s12: 48px;
+  --r-sm: 6px; --r: 8px; --r-lg: 12px; --r-xl: 16px; --r-full: 999px;
+  --shadow-sm: 0 1px 2px rgba(16, 20, 32, .06);
+  --shadow: 0 1px 3px rgba(16, 20, 32, .08), 0 1px 2px rgba(16, 20, 32, .04);
+  --shadow-lg: 0 12px 32px rgba(16, 20, 32, .14), 0 2px 6px rgba(16, 20, 32, .06);
+  --focus: 0 0 0 3px rgba(79, 70, 229, .35);
+
+  /* Layout */
+  --sidebar-w: 248px;
+  --sidebar-w-collapsed: 68px;
+  --topbar-h: 60px;
+  --content-max: 1440px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --primary: #7C74FF;
+  --primary-hover: #918AFF;
+  --primary-soft: rgba(124, 116, 255, .14);
+  --primary-text: #B4AEFF;
+  --on-primary: #0D0D16;
+
+  --bg: #0C0D11;
+  --surface: #14151B;
+  --surface-2: #1A1C23;
+  --surface-3: #22242D;
+  --border: #262833;
+  --border-strong: #353846;
+  --text: #ECEDF2;
+  --text-2: #C2C4CF;
+  --text-3: #9A9DAB;
+  --text-muted: #8D90A0;
+
+  --success: #3DD598;  --success-soft: rgba(61, 213, 152, .12);  --success-border: rgba(61, 213, 152, .32);
+  --warning: #F5B544;  --warning-soft: rgba(245, 181, 68, .12);  --warning-border: rgba(245, 181, 68, .34);
+  --danger: #FF7470;   --danger-soft: rgba(255, 116, 112, .12);  --danger-border: rgba(255, 116, 112, .34);
+  --info: #6EA4FF;     --info-soft: rgba(110, 164, 255, .12);    --info-border: rgba(110, 164, 255, .32);
+  --neutral-soft: #22242D;
+
+  --viz-1: #8B84FF;
+  --viz-2: #F2A15A;
+  --viz-3: #35C2B0;
+  --viz-4: #5D6478;
+  --viz-5: #E46B9F;
+  --viz-grid: #23252F;
+
+  --ch-x: #ECEDF2;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .4);
+  --shadow: 0 1px 3px rgba(0, 0, 0, .5);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, .55);
+  --focus: 0 0 0 3px rgba(124, 116, 255, .45);
+  color-scheme: dark;
+}

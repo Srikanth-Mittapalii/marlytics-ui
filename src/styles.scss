@@ -1,0 +1,36 @@
+/* Design system ported from the Marlytics HTML prototype (same tokens and components). */
+@import 'styles/variables';
+@import 'styles/global';
+@import 'styles/components';
+@import 'styles/layout';
+@import 'styles/pages';
+@import 'styles/responsive';
+
+/* Angular app specifics */
+.app { min-height: 100vh; }
+.auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: var(--s6) var(--s4); background: var(--bg); }
+.auth-card { width: min(440px, 100%); }
+.stack { display: flex; flex-direction: column; gap: var(--s4); }
+.row { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+.spacer { flex: 1; }
+.muted { color: var(--text-3); }
+.small { font-size: var(--fs-xs); }
+.nowrap { white-space: nowrap; }
+.issue-error { color: var(--danger); }
+.issue-warning { color: var(--warning); }
+.issue-info { color: var(--info); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; background: var(--border); gap: 1px; }
+.cal-grid .dow { background: var(--surface-2); font-size: var(--fs-xs); font-weight: 600; color: var(--text-3); padding: 6px 8px; }
+.cal-cell { background: var(--surface); min-height: 104px; padding: 6px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cal-cell.out { background: var(--surface-2); color: var(--text-muted); }
+.cal-cell.today .d { background: var(--primary); color: var(--on-primary); border-radius: 99px; padding: 0 6px; }
+.cal-cell .d { font-size: var(--fs-xs); font-weight: 600; align-self: flex-start; }
+.cal-ev { font-size: 11.5px; padding: 3px 6px; border-radius: 6px; background: var(--primary-soft); color: var(--primary-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration: none; display: block; }
+.cal-ev.published { background: var(--success-soft); color: var(--success); }
+.cal-ev.failed, .cal-ev.partially_published { background: var(--danger-soft); color: var(--danger); }
+.steps { display: flex; gap: 6px; margin-bottom: var(--s5); }
+.steps span { flex: 1; height: 4px; border-radius: 99px; background: var(--border); }
+.steps span.on { background: var(--primary); }
+.heat-grid { display: grid; grid-template-columns: 44px repeat(24, minmax(0, 1fr)); gap: 2px; font-size: 10px; }
+.heat-grid .hc { aspect-ratio: 1; border-radius: 3px; background: var(--surface-2); }
+@media (max-width: 760px) { .cal-cell { min-height: 64px; } .cal-ev { font-size: 10px; } }
