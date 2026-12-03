@@ -54,7 +54,8 @@ export class ChannelsPage implements OnInit {
     this.busy.set(true);
     try {
       const s = await this.api.startConnect(ch);
-      // Production: redirect to s.authorizeUrl and complete on the callback route. The simulated provider accepts any sim_ code.
+      // Instagram: send the browser to the sign-in and permission screen; it returns to /oauth/callback, which completes the connection.
+      if (s.interactive) { window.location.assign(s.authorizeUrl); return; }
       await this.api.completeConnect(s.state, `sim_${crypto.randomUUID().slice(0, 12)}`);
       this.accounts.set(await this.api.accounts());
       this.toast.ok('Channel connected');
