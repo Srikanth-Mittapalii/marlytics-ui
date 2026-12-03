@@ -39,10 +39,20 @@ export class ApiService {
   saveProfile(p: Profile) { return this.put<Profile>('/workspace/profile', p); }
   audit() { return this.get<AuditEntry[]>('/workspace/audit'); }
 
+  // Media: raw image bytes; the API checks the file and returns the reference to attach to a post.
+  uploadImage(file: File) {
+    return firstValueFrom(this.http.post<{ mediaId: string; type: 'image'; name: string; ratio: string; sizeMB: number }>(this.base + '/media', file, {
+      headers: { 'Content-Type': file.type, 'X-File-Name': encodeURIComponent(file.name) }
+    }));
+  }
+
   // Channels
   capabilities() { return this.get<{ mvp: ChannelCapability[]; later: { name: string; phase: string }[] }>('/channels/capabilities'); }
   accounts() { return this.get<ChannelAccount[]>('/channels/accounts'); }
-  startConnect(ch: ChannelKey) { return this.post<{ state: string; authorizeUrl: string; simulated: boolean }>(`/channels/connect/${ch}/start`); }
+  startConnect(ch: ChannelKey) { return this.post<{ state: string; authorizeUrl: string; simulated: boolean; interactive: boolean }>(`/channels/connect/${ch}/start`); }
+  simulatedConsent(ch: ChannelKey, state: string, username: string, password: string, allow: boolean) {
+    return this.post<{ code?: string; denied?: boolean; username?: string }>(`/channels/connect/${ch}/simulated-consent`, { state, username, password, allow });
+  }
   completeConnect(state: string, code: string) { return this.post<ChannelAccount>('/channels/connect/complete', { state, code }); }
   disconnect(id: string) { return this.del('/channels/accounts/' + encodeURIComponent(id)); }
 

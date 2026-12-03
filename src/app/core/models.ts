@@ -17,7 +17,7 @@ export interface AuditEntry { _id: string; at: string; actorName?: string; actio
 export interface ChannelCapability { key: ChannelKey; name: string; publish: string; note: string; metrics: Record<string, boolean>; rules: { captionMax: number; titleMax?: number } }
 export interface ChannelAccount { _id: string; channel: ChannelKey; displayName: string; status: string; tokenExpiresInDays: number; createdAt: string }
 
-export interface Media { type: 'image' | 'video'; name: string; ratio: string; sizeMB: number; durationSec?: number }
+export interface Media { type: 'image' | 'video'; name: string; ratio: string; sizeMB: number; durationSec?: number; mediaId?: string }
 export interface Issue { channel: string; level: 'error' | 'warning' | 'info'; code: string; message: string }
 export interface ChannelState { state: 'pending' | 'published' | 'failed' | 'cancelled'; platformPostId?: string; error?: string; attempts?: number; at?: string }
 export interface Post {

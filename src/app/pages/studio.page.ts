@@ -55,12 +55,19 @@ const EDITABLE = ['draft', 'changes_requested'];
             <textarea class="textarea" rows="3" [ngModel]="variant(ch)" (ngModelChange)="setVariant(ch, $event)" [attr.aria-label]="'Caption for ' + names[ch]"></textarea></details>
         }
         <div class="field"><span class="label">Media</span>
-          @for (m of form.media; track $index) { <div class="panel row small"><span>{{ m.type }} · {{ m.name }} · {{ m.ratio }} · {{ m.sizeMB }} MB</span><span class="spacer"></span><button class="btn btn-sm btn-ghost" type="button" (click)="removeMedia($index)" aria-label="Remove media"><lucide-icon name="x" [size]="14"></lucide-icon></button></div> }
+          @for (m of form.media; track $index) { <div class="panel row small">
+            @if (m.mediaId) { <img [src]="'/api/media/files/' + m.mediaId" alt="" width="48" height="48" style="object-fit:cover;border-radius:6px"> }
+            <span>{{ m.type }} · {{ m.name }} · {{ m.ratio }} · {{ m.sizeMB }} MB</span><span class="spacer"></span><button class="btn btn-sm btn-ghost" type="button" (click)="removeMedia($index)" aria-label="Remove media"><lucide-icon name="x" [size]="14"></lucide-icon></button></div> }
+          @if (editable()) {
+            <div class="row"><label class="btn btn-sm btn-primary" style="cursor:pointer">{{ uploading() ? 'Uploading…' : 'Upload image' }}
+              <input type="file" accept="image/jpeg,image/png" style="display:none" [disabled]="uploading()" (change)="upload($event)" aria-label="Upload image"></label>
+              <span class="help">JPEG or PNG, up to 8 MB. Instagram publishes JPEG only.</span></div>
+          }
           <div class="row"><select class="select select-sm" style="width:auto" [(ngModel)]="newMedia.type" aria-label="Media type"><option value="image">Image</option><option value="video">Video</option></select>
             <select class="select select-sm" style="width:auto" [(ngModel)]="newMedia.ratio" aria-label="Aspect ratio">@for (r of ratios; track r) { <option>{{ r }}</option> }</select>
             <input class="input input-sm" style="width:90px" type="number" min="0" step="0.5" [(ngModel)]="newMedia.sizeMB" aria-label="Size in MB">
             <button class="btn btn-sm" type="button" (click)="addMedia()">Add media</button></div>
-          <div class="help">Upload storage is not part of this release; media is described by type, ratio and size so channel rules can be checked.</div></div>
+          <div class="help">Images are uploaded and published. Videos are not uploaded in this release; they are described by type, ratio and size so channel rules can be checked.</div></div>
       </fieldset>
 
       <div class="panel stack" aria-live="polite">
@@ -149,6 +156,21 @@ export class StudioPage implements OnDestroy {
   toggleChannel(ch: ChannelKey) { this.form.channels = this.form.channels.includes(ch) ? this.form.channels.filter((c) => c !== ch) : [...this.form.channels, ch]; this.changed(); }
   setVariant(ch: ChannelKey, text: string) { this.form.variants = [...(this.form.variants || []).filter((v) => v.channel !== ch), ...(text ? [{ channel: ch, caption: text }] : [])]; this.changed(); }
   addMedia() { this.form.media = [...this.form.media, { ...this.newMedia, name: `${this.newMedia.type}-${this.form.media.length + 1}.${this.newMedia.type === 'image' ? 'jpg' : 'mp4'}`, sizeMB: Number(this.newMedia.sizeMB) || 1 }]; this.changed(); }
+  uploading = signal(false);
+  async upload(ev: Event) {
+    const input = ev.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    if (!['image/jpeg', 'image/png'].includes(file.type)) { this.toast.error({ error: { detail: 'Choose a JPEG or PNG image.' } }); return; }
+    if (file.size > 8 * 1024 * 1024) { this.toast.error({ error: { detail: 'Images can be at most 8 MB.' } }); return; }
+    this.uploading.set(true);
+    try {
+      const m = await this.api.uploadImage(file);
+      this.form.media = [...this.form.media, { type: 'image', name: m.name, ratio: m.ratio, sizeMB: m.sizeMB, mediaId: m.mediaId }];
+      this.changed();
+    } catch (e) { this.toast.error(e); } finally { this.uploading.set(false); }
+  }
   removeMedia(i: number) { this.form.media = this.form.media.filter((_, j) => j !== i); this.changed(); }
 
   private payload(): PostInput { return { ...this.form, link: this.form.link?.trim() || undefined, title: this.form.title.trim() || 'Untitled' }; }

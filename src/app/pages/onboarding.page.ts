@@ -140,6 +140,7 @@ export class OnboardingPage {
     this.busy.set(true);
     try {
       const s = await this.api.startConnect(ch);
+      if (s.interactive) { window.location.assign(s.authorizeUrl); return; }
       await this.api.completeConnect(s.state, `sim_${crypto.randomUUID().slice(0, 12)}`);
       this.connected.update((l) => [...l, ch]);
       this.toast.ok(`${this.names[ch]} connected`);
