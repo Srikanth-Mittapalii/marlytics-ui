@@ -25,6 +25,8 @@ export class SessionService {
   readonly workspace = computed(() => this.workspaces().find((w) => w.id === this.workspaceId()) || null);
   readonly role = computed<Role | null>(() => (this.workspaceId() ? this.claims()[this.workspaceId()!] || null : null));
   readonly signedIn = computed(() => !!this.accessToken());
+  /** Display only: platform pages are hidden for everyone else, and the API refuses them regardless. */
+  readonly platformRole = computed(() => this.user()?.platformRole || null);
 
   get refreshToken(): string | null { return safeGet(sessionStorage, RT_KEY); }
 

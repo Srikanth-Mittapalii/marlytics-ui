@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { ApiService } from './api.service';
 import { refreshSession } from './http';
-import { Session } from './models';
+import { PlatformRole, Session } from './models';
 import { SessionService } from './session.service';
 
 @Injectable({ providedIn: 'root' })
@@ -43,7 +43,7 @@ export class AuthService {
   private async start(s: Session) {
     this.session.setSession(s);
     await this.loadMe();
-    await this.router.navigateByUrl(this.session.workspaces().length ? '/app/dashboard' : '/onboarding');
+    await this.router.navigateByUrl(this.session.platformRole() ? '/admin' : this.session.workspaces().length ? '/app/dashboard' : '/onboarding');
   }
 
   async logout() {
@@ -66,11 +66,27 @@ export const workspaceGuard: CanActivateFn = async () => {
   const auth = inject(AuthService);
   const router = inject(Router);
   if (!(await auth.restore())) return router.parseUrl('/login');
+  if (s.platformRole() && !s.workspaces().length) return router.parseUrl('/admin'); // platform accounts have no workspace of their own
   return s.workspaceId() && s.workspaces().length ? true : router.parseUrl('/onboarding');
 };
 
 export const guestGuard: CanActivateFn = async () => {
   const auth = inject(AuthService);
   const router = inject(Router);
-  return (await auth.restore()) ? router.parseUrl('/app/dashboard') : true;
+  const s = inject(SessionService);
+  return (await auth.restore()) ? router.parseUrl(s.platformRole() ? '/admin' : '/app/dashboard') : true;
+};
+
+/**
+ * Platform pages. Anyone without the role is sent to their normal home as if the page did not exist.
+ * This only hides pages; the API is what enforces access.
+ */
+export const platformGuard = (...roles: PlatformRole[]): CanActivateFn => async () => {
+  const auth = inject(AuthService);
+  const s = inject(SessionService);
+  const router = inject(Router);
+  if (!(await auth.restore())) return router.parseUrl('/login');
+  const r = s.platformRole();
+  if (r && roles.includes(r)) return true;
+  return router.parseUrl(s.workspaces().length ? '/app/dashboard' : '/onboarding');
 };
