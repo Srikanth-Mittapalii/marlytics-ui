@@ -3,8 +3,8 @@ import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
-  AuditEntry, ChannelAccount, ChannelCapability, ChannelKey, Comment, Heatmap, InboxSummary, Issue, Job, Member, Overview, Post, PostInput, Profile,
-  Recommendations, Role, Session, TopPost, User, Workspace, WorkspaceSummary
+  AuditEntry, ChannelAccount, ChannelCapability, ChannelKey, Comment, Heatmap, InboxSummary, Issue, Job, Member, Organization, OrganizationDetail, Overview,
+  PlatformAdmin, PlatformAuditEntry, PlatformOverview, PlatformUser, PlatformWorkspace, Post, PostInput, Profile, Recommendations, Role, Session, TopPost, User, Workspace, WorkspaceSummary
 } from './models';
 
 /** Typed client for the gateway. Every method returns a promise; errors are problem+json (see problemOf). */
@@ -39,6 +39,21 @@ export class ApiService {
   saveProfile(p: Profile) { return this.put<Profile>('/workspace/profile', p); }
   audit() { return this.get<AuditEntry[]>('/workspace/audit'); }
 
+  // Platform administration (super admin / admin). The API answers 404 to everyone else.
+  platformOverview() { return this.get<PlatformOverview>('/platform/overview'); }
+  platformAdmins() { return this.get<PlatformAdmin[]>('/platform/admins'); }
+  createAdmin(body: { name: string; email: string; password?: string }) { return this.post<{ id: string; name: string; email: string; temporaryPassword?: string }>('/platform/admins', body); }
+  setAdminDisabled(id: string, disabled: boolean) { return this.patch<{ id: string; disabled: boolean }>('/platform/admins/' + encodeURIComponent(id), { disabled }); }
+  platformUsers() { return this.get<PlatformUser[]>('/platform/users'); }
+  organizations() { return this.get<Organization[]>('/platform/organizations'); }
+  createOrganization(body: Record<string, unknown>) { return this.post<Organization>('/platform/organizations', body); }
+  organization(id: string) { return this.get<OrganizationDetail>('/platform/organizations/' + encodeURIComponent(id)); }
+  onboardWorkspace(orgId: string, body: Record<string, unknown>) {
+    return this.post<{ workspaceId: string; name: string; organization: string; owner: { name: string; email: string; accountCreated: boolean }; temporaryPassword?: string }>(`/platform/organizations/${encodeURIComponent(orgId)}/workspaces`, body);
+  }
+  platformWorkspaces() { return this.get<PlatformWorkspace[]>('/platform/workspaces'); }
+  platformAudit() { return this.get<PlatformAuditEntry[]>('/platform/audit'); }
+
   // Media: raw image bytes; the API checks the file and returns the reference to attach to a post.
   uploadImage(file: File) {
     return firstValueFrom(this.http.post<{ mediaId: string; type: 'image'; name: string; ratio: string; sizeMB: number }>(this.base + '/media', file, {
@@ -49,7 +64,15 @@ export class ApiService {
   // Channels
   capabilities() { return this.get<{ mvp: ChannelCapability[]; later: { name: string; phase: string }[] }>('/channels/capabilities'); }
   accounts() { return this.get<ChannelAccount[]>('/channels/accounts'); }
-  startConnect(ch: ChannelKey) { return this.post<{ state: string; authorizeUrl: string; simulated: boolean; interactive: boolean }>(`/channels/connect/${ch}/start`); }
+  /**
+   * The simulated sign-in screen is part of this app, so it always opens on the address the person is already using. The server's
+   * configured address (UI_ORIGIN) may be a temporary tunnel that has expired. Real networks keep their own URL.
+   */
+  async startConnect(ch: ChannelKey) {
+    const s = await this.post<{ state: string; authorizeUrl: string; simulated: boolean; interactive: boolean }>(`/channels/connect/${ch}/start`);
+    if (s.simulated && s.interactive) { const u = new URL(s.authorizeUrl); return { ...s, authorizeUrl: u.pathname + u.search }; }
+    return s;
+  }
   simulatedConsent(ch: ChannelKey, state: string, username: string, password: string, allow: boolean) {
     return this.post<{ code?: string; denied?: boolean; username?: string }>(`/channels/connect/${ch}/simulated-consent`, { state, username, password, allow });
   }

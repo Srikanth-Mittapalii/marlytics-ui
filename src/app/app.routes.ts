@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard, workspaceGuard } from './core/auth.service';
+import { authGuard, guestGuard, platformGuard, workspaceGuard } from './core/auth.service';
 import { ShellComponent } from './shell/shell.component';
 
 export const routes: Routes = [
@@ -23,6 +23,19 @@ export const routes: Routes = [
       { path: 'channels', loadComponent: () => import('./pages/channels.page').then((m) => m.ChannelsPage), title: 'Channels · Marlytics' },
       { path: 'settings', loadComponent: () => import('./pages/settings.page').then((m) => m.SettingsPage), title: 'Settings · Marlytics' },
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' }
+    ]
+  },
+  {
+    path: 'admin', loadComponent: () => import('./pages/admin.pages').then((m) => m.AdminShell), canActivate: [platformGuard('superadmin', 'admin')],
+    children: [
+      { path: 'overview', loadComponent: () => import('./pages/admin.pages').then((m) => m.AdminOverviewPage), title: 'Platform overview · Marlytics' },
+      { path: 'organizations', loadComponent: () => import('./pages/admin.pages').then((m) => m.AdminOrganizationsPage), title: 'Organizations · Marlytics' },
+      { path: 'organizations/:id', loadComponent: () => import('./pages/admin.pages').then((m) => m.AdminOrganizationPage), title: 'Organization · Marlytics' },
+      { path: 'workspaces', loadComponent: () => import('./pages/admin.pages').then((m) => m.AdminWorkspacesPage), title: 'Workspaces · Marlytics' },
+      { path: 'admins', canActivate: [platformGuard('superadmin')], loadComponent: () => import('./pages/admin.pages').then((m) => m.AdminAdminsPage), title: 'Admins · Marlytics' },
+      { path: 'users', canActivate: [platformGuard('superadmin')], loadComponent: () => import('./pages/admin.pages').then((m) => m.AdminUsersPage), title: 'All users · Marlytics' },
+      { path: 'activity', loadComponent: () => import('./pages/admin.pages').then((m) => m.AdminActivityPage), title: 'Activity · Marlytics' },
+      { path: '', pathMatch: 'full', redirectTo: 'overview' }
     ]
   },
   { path: '**', redirectTo: 'app/dashboard' }

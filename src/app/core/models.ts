@@ -3,7 +3,24 @@ export type ChannelKey = 'instagram' | 'facebook' | 'linkedin' | 'youtube';
 export type PostStatus = 'draft' | 'in_review' | 'changes_requested' | 'approved' | 'scheduled' | 'publishing' | 'published' | 'partially_published' | 'failed' | 'cancelled';
 
 export interface Problem { status: number; code: string; detail: string; errors?: string[]; issues?: Issue[]; correlationId?: string; currentVersion?: number }
-export interface User { id: string; name: string; email: string }
+export type PlatformRole = 'superadmin' | 'admin';
+export interface User { id: string; name: string; email: string; platformRole?: PlatformRole }
+
+/** Platform administration (super admin / admin). */
+export interface PlatformOverview {
+  role: PlatformRole; organizations: number; workspaces: number; admins: number | null; users: number | null;
+  organizationsByType: Record<string, number>; recent: PlatformAuditEntry[];
+}
+export interface PlatformAuditEntry { _id: string; at: string; actorName?: string; action: string; target: string; detail?: string }
+export interface PlatformAdmin { id: string; name: string; email: string; role: PlatformRole; disabled: boolean; createdAt: string; lastLoginAt: string | null; organizations: number }
+export interface PlatformUser { id: string; name: string; email: string; platformRole: PlatformRole | null; disabled: boolean; workspaces: number; createdAt: string; lastLoginAt: string | null }
+export interface PlatformWorkspace {
+  id: string; name: string; industry: string; customerType: string; country: string; createdAt: string; organization: string | null; orgId: string | null;
+  owner: { name: string; email: string } | null; members: { name?: string; email?: string; role: Role }[];
+}
+export interface Organization { _id: string; name: string; type: string; contactName?: string; contactEmail?: string; notes?: string; createdByName: string; createdAt: string; workspaces: number }
+export interface OrganizationDetail extends Omit<Organization, 'workspaces'> { workspaces: PlatformWorkspace[] }
+export const ORG_TYPES = [{ key: 'agency', name: 'Agency' }, { key: 'company', name: 'Company' }, { key: 'individual', name: 'Individual' }, { key: 'other', name: 'Other' }];
 export interface Session { accessToken: string; refreshToken: string; expiresIn: number; user: User }
 export interface WorkspaceSummary { id: string; name: string; industry: string; customerType: string; role: Role }
 export interface Workspace {
